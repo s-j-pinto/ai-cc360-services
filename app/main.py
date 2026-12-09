@@ -12,7 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger("app.ollama")
 logger.setLevel(logging.INFO)
-WEEKLY_NOTES_MAX_OUTPUT_TOKENS = 2200
+WEEKLY_NOTES_MAX_OUTPUT_TOKENS = 1200
 log_file = Path(__file__).resolve().parent.parent / "fastapi.out.log"
 if not any(
     isinstance(handler, logging.FileHandler)
@@ -26,7 +26,8 @@ if not any(
 
 class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:8080"
-    ollama_model: str = "hf.co/empero-ai/Qwen3.8-4B-Distill-GGUF:Q4_K_M"
+    #ollama_model: str = "hf.co/empero-ai/Qwen3.8-4B-Distill-GGUF:Q4_K_M"
+    ollama_model: str = "qwen3.5:0.8b"
     ollama_timeout_seconds: float = 600.0
     ollama_num_ctx: int = 8192
     ollama_num_predict: int = 16384
@@ -138,16 +139,8 @@ class CareConcernAndFollowUp(BaseModel):
 class AgencyOwnerReview(BaseModel):
     overallStatus: str
     completedCareHighlights: list[str]
-    documentationGaps: list[str]
     itemsToMonitor: list[str]
     recommendedFollowUp: list[str]
-
-
-class DocumentationMetadata(BaseModel):
-    sourceNoteCount: int = Field(ge=0)
-    clientReadStatus: str
-    reportGeneratedDate: str
-    dataLimitations: list[str]
 
 
 class WeeklyNotesSummary(BaseModel):
@@ -159,7 +152,6 @@ class WeeklyNotesSummary(BaseModel):
     predictiveHealthAnalytics: PredictiveHealthAnalytics
     careConcernsAndFollowUp: list[CareConcernAndFollowUp]
     agencyOwnerReview: AgencyOwnerReview
-    documentationMetadata: DocumentationMetadata
 
 
 def get_ollama_client() -> httpx.AsyncClient:
@@ -243,20 +235,19 @@ Instructions:
    - Potential UTI-related: documented urinary frequency or incontinence changes, pain during urination, urine appearance/odor, fever, other acute-illness signs, or sudden cognition/behavior changes. Do not diagnose UTI; cognition changes alone are not sufficient evidence.
    - Fall/mobility: unsteady gait/balance, difficulty standing/transferring/walking, falls/near misses, mobility changes, increased assistance, environmental hazards, dizziness, or weakness.
    - Nutrition/hydration: reduced appetite/intake, missed meals, reduced fluids, weight changes, eating/swallowing difficulty, or repeated poor intake.
-   Use no more than 3 concise dated indicators per category. Empty lists mean no indicators were documented, not that risks are absent. Mention material data gaps in the weekly summary.
-8. Highlight incomplete documentation, such as missing visit end times or unclear shift changes.
-9. Do not invent facts, diagnoses, medications, symptoms, care needs, or incidents.
-10. Do not infer a medical condition or conclude that the client is safe or healthy solely because no concern was documented.
-11. Distinguish documented facts, potential follow-up, and not documented information.
-12. Preserve unclear notes as closely as possible and flag them for review.
-13. If a shift ended early, identify the early departure and documented reason or replacement caregiver. Do not assume care was fully covered.
-14. Use reporting dates in YYYY-MM-DD format.
-15. Return valid JSON only. Do not include Markdown, explanations, or text outside the JSON object.
-16. Keep the entire JSON to approximately 2,000 tokens or fewer. Use short phrases, no more than 3 items per list, and no more than 2 sentences per narrative field. Omit repetition; never copy source notes verbatim.
+   Use no more than 3 concise dated indicators per category. Empty lists mean no indicators were documented, not that risks are absent.
+8. Do not invent facts, diagnoses, medications, symptoms, care needs, or incidents.
+9. Do not infer a medical condition or conclude that the client is safe or healthy solely because no concern was documented.
+10. Distinguish documented facts, potential follow-up, and not documented information.
+11. Preserve unclear notes as closely as possible and flag them for review.
+12. If a shift ended early, identify the early departure and documented reason or replacement caregiver. Do not assume care was fully covered.
+13. Use reporting dates in YYYY-MM-DD format.
+14. Return valid JSON only. Do not include Markdown, explanations, or text outside the JSON object.
+15. Keep the entire JSON to approximately 1,200 tokens or fewer. Use short phrases, no more than 3 items per list, and no more than 2 sentences per narrative field. Omit repetition; never copy source notes verbatim.
 
 Rules for care concerns and severity:
 - Use "none" when no concern is documented and no follow-up is indicated.
-- Use "low" for minor documentation gaps or routine administrative clarification.
+- Use "low" for routine administrative clarification.
 - Use "medium" for a documented issue that warrants timely agency-owner review.
 - Use "high" only for a documented urgent safety or care concern requiring immediate escalation.
 - Use "unknown" when the seriousness of a documented issue cannot be determined.
@@ -265,7 +256,7 @@ Rules for care concerns and severity:
 - An empty array means no such issue was documented; it does not mean the issue was definitively absent.
 
 Return an object with exactly these top-level keys and matching value types:
-clientName, reportPeriod, summary, careActivities, healthAndSafetyObservations, predictiveHealthAnalytics, careConcernsAndFollowUp, agencyOwnerReview, documentationMetadata.
+clientName, reportPeriod, summary, careActivities, healthAndSafetyObservations, predictiveHealthAnalytics, careConcernsAndFollowUp, agencyOwnerReview.
 
 predictiveHealthAnalytics must contain exactly: weeklySummary, cognitiveAndBehavioralChanges, potentialUTIRelatedIndicators, fallAndMobilityRisks, nutritionAndHydrationRisks. Use one concise sentence for weeklySummary and strings for each list item.
 

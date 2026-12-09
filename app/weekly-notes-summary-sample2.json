@@ -67,46 +67,21 @@
             "recommendedAction": "Review with physician; consider nutritional or GI consult",
             "requiresOwnerReview": true,
             "requiresClinicalReview": true
-        },
-        {
-            "concern": "Repetitive documentation gaps across multiple shifts",
-            "sourceDate": "Multiple (10/04–10/09)",
-            "description": "Several notes contain [unclear], [unclear], and unspecified times/tasks (e.g., 'walked 3x followed by several [unclear] times', 'completed morning [unclear] of [unclear] hygiene', 'returned [unclear] to caregiver EOS')",
-            "severity": "low",
-            "recommendedAction": "Clarify unclear entries during next shift handover",
-            "requiresOwnerReview": false,
-            "requiresClinicalReview": false
         }
     ],
     "agencyOwnerReview": {
-        "overallStatus": "Stable with one moderate clinical concern and documentation quality issues",
+        "overallStatus": "Stable with one moderate clinical concern",
         "completedCareHighlights": [
             "Consistent mobility and community engagement throughout the week",
             "Medication adherencedocumented across shifts",
             "Home safety and meal support completed"
-        ],
-        "documentationGaps": [
-            "Blood sugar values from 10/05/2026 not recorded",
-            "Unclear activities noted in multiple shifts (10/07, 10/09, 10/08)",
-            "Shift end times or handoff notes missing in some entries"
         ],
         "itemsToMonitor": [
             "Neck and stomach pain (requiresclinical follow-up)",
             "Knee pain frequency and response to ice/cream"
         ],
         "recommendedFollowUp": [
-            "Schedule a clinical review for the stomach pain documented on 10/04/2026",
-            "Instruct caregivers to complete all activity logs with specific details"
-        ]
-    },
-    "documentationMetadata": {
-        "sourceNoteCount": 10,
-        "clientReadStatus": "Documented",
-        "reportGeneratedDate": "2026-10-09",
-        "dataLimitations": [
-            "Client name appears as 'Fr. John' in multiple entries",
-            "Some entries lack shift end times or clear handoff information",
-            "Some dates appear inconsistent within individual notes (e.g., 10/09 vs. 10/08/26)"
+            "Schedule a clinical review for the stomach pain documented on 10/04/2026"
         ]
     }
 }
